@@ -1,6 +1,6 @@
 # Application icon
 
-`icon.png` is the original image supplied for the AsterJot application icon.
+`icon.png` is the supplied AsterJot artwork with the black background outside its rounded contour removed. Keep its transparent alpha channel when regenerating icons.
 
 Regenerate desktop icon assets from the repository root:
 
