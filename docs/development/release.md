@@ -60,11 +60,13 @@ node scripts/release/make-latest-json.mjs --version 0.1.3 --base-url https://git
 
 | 场景 | 行为 |
 | --- | --- |
-| 应用内更新（`/S /UPDATE /R`） | 无界面；不卸载，覆盖到原安装目录；不动快捷方式与开机自启；完成后重启应用 |
+| 应用内更新（`/S /UPDATE /R`） | 无界面；不卸载，覆盖到原安装目录；保留已有快捷方式、补建缺失的桌面与开始菜单入口（含 Windows AppUserModelID），保留开机自启；完成后重启应用 |
 | 手动运行安装包（任何版本，含同版本与降级） | 不出现「是否先卸载」的选择：安装包以 `/P /UPDATE /R` 重新启动自己（`AsterJotUpgradeInPlace`），只显示进度条，原地覆盖，装完自动启动 AsterJot |
 | 全新安装 | 正常的安装向导 |
 
 正在运行的 AsterJot 会通过 Restart Manager 检测到并直接关闭（passive / quiet 模式不提示）。
+
+重复安装也会补建缺失的快捷方式。显式传入 `/NS` 时仍不创建入口。Tauri 的 `/UPDATE` 默认跳过新建快捷方式，项目的 `NSIS_HOOK_POSTINSTALL` 对缺失入口调用模板函数补建，避免旧名称迁移或入口丢失后一直无法从桌面 / 开始菜单启动。安装不会自动固定到任务栏。
 
 ## 安装包体积
 
@@ -72,6 +74,15 @@ reqwest 只启用 `rustls-no-provider`，加密后端统一用 ring（与更新�
 主程序 33.4 MB → 31.9 MB，安装包 7.78 MiB（2026-11-05，NSIS solid LZMA）。
 
 ## 本地端到端测试
+
+安装入口回归（Windows，先生成 NSIS 脚本）：
+
+```powershell
+pnpm tauri bundle --debug --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' --no-sign
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release/test-windows-installer.ps1
+```
+
+`bundle --debug` 需要已有 debug 主程序；首次运行可改用 `pnpm tauri build --debug` 并传入相同的配置和签名参数。测试编译真实生成的安装脚本和项目钩子，将 HKCU 注册表及桌面 / 开始菜单路径重定向到临时隔离目录；验证升级补建、重复安装修复、已有入口保留、`/NS`、普通静默安装、应用列表注册及卸载清理，不安装或启动实际用户应用。发布流水线使用 `-InstallerScript target/release/nsis/x64/installer.nsi` 验证 Release 脚本。
 
 发布后检查真实 GitHub Release（下载并校验签名，不安装、不重启）：
 

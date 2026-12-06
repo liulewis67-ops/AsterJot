@@ -8,7 +8,7 @@ on:
       tag:
         description: Version tag to publish
         required: true
-        default: v0.1.7
+        default: v0.1.8
   workflow_call:
     inputs:
       tag:
@@ -67,6 +67,9 @@ jobs:
           fi
       - name: Build with updater signature
         run: pnpm tauri build
+      - name: Windows installer entry regression tests
+        shell: pwsh
+        run: ./scripts/release/test-windows-installer.ps1 -InstallerScript target/release/nsis/x64/installer.nsi
       - name: Generate update manifest
         shell: bash
         run: |

@@ -7,8 +7,23 @@
 ;
 ; 注意：本文件在模板里被 !include 得很早（在 VERSION 等 !define 与模板的 Var 声明之前），
 ; 所以这里的函数不能引用 ${VERSION}、$UpdateMode、$PassiveMode 等模板符号。
+; POSTINSTALL 宏在模板声明之后展开，可以使用模板的变量和快捷方式函数。
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Tauri 在 /UPDATE 下只迁移已有快捷方式，不创建缺失的入口。
+  ; 旧名称升级或入口已丢失时补建；沿用模板函数设置 AppUserModelID，保留已有入口及 /NS 选择。
+  ${If} $UpdateMode = 1
+  ${AndIf} $NoShortcutMode <> 1
+    StrCpy $UpdateMode 0
+    ${IfNot} ${FileExists} "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk"
+      Call CreateOrUpdateStartMenuShortcut
+    ${EndIf}
+    ${IfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+      Call CreateOrUpdateDesktopShortcut
+    ${EndIf}
+    StrCpy $UpdateMode 1
+  ${EndIf}
+
   WriteRegStr HKCU "Software\Classes\asterjot" "" "URL:AsterJot"
   WriteRegStr HKCU "Software\Classes\asterjot" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\asterjot\shell\open\command" "" '"$INSTDIR\asterjot-desktop.exe" "%1"'
@@ -39,7 +54,7 @@
 
 ; 覆盖安装：手动运行安装包、而本机已经装过 AsterJot（任何版本）时，Tauri 模板会弹出「已安装」页，
 ; 默认「安装前先卸载」并运行旧版卸载程序。改为：以 /P /UPDATE /R 重新启动自己——
-; 与应用内更新同一条路径：沿用原安装目录、不卸载、不动快捷方式与开机自启，只显示进度条，装完自动启动 AsterJot。
+; 与应用内更新同一条路径：沿用原安装目录、不卸载、补建缺失的快捷方式并保留开机自启，只显示进度条，装完自动启动 AsterJot。
 ; 静默安装（/S）不经过界面初始化，不受影响；已经带 /UPDATE 的（应用内更新、或本函数重启出的进程）直接放行。
 !define MUI_CUSTOMFUNCTION_GUIINIT AsterJotUpgradeInPlace
 Function AsterJotUpgradeInPlace
