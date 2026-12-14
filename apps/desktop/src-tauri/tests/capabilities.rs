@@ -148,6 +148,7 @@ fn detail_windows_can_save_and_preview_but_cannot_manage_the_app() {
     for required in [
         "get_item_detail",
         "update_item",
+        "attach_dropped_files",
         "preview_item_attachment",
         "reveal_item_attachment",
     ] {

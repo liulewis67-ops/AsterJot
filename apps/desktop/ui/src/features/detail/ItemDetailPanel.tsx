@@ -13,6 +13,7 @@ import { ProjectSelect, TagsField } from "@/features/organize";
 import { useDeleteItems } from "@/features/trash";
 import { reminderPresets } from "./model/reminder-presets";
 import { SourceSection } from "./SourceSection";
+import { useAttachmentDrop } from "./use-attachment-drop";
 import { AttachmentsSection } from "./AttachmentsSection";
 import { useItemDraft } from "./use-item-draft";
 import { DraftRecovery } from "./DraftRecovery";
@@ -148,6 +149,7 @@ export function ItemDetailPanel({
   const { t } = useTranslation();
   const { query, detail, draft, status, problem, owner, edit, save } = useItemDraft(id, 20);
   const item = detail?.item;
+  const drop = useAttachmentDrop(id, !suspended && item != null && !item.archivedAt);
   const { remove } = useDeleteItems();
   const panelRef = useRef<HTMLElement>(null);
   const openedFrom = useRef(document.activeElement);
@@ -253,6 +255,7 @@ export function ItemDetailPanel({
         />
       )}
       <aside
+        {...drop.handlers}
         ref={panelRef}
         tabIndex={-1}
         role={modal && !suspended ? "dialog" : "complementary"}
@@ -265,9 +268,11 @@ export function ItemDetailPanel({
           standalone ? "nv-detail-window h-full w-full" : "nv-detail-panel border-l border-border",
           !standalone &&
             (modal ? "fixed inset-y-0 right-0 z-(--nv-z-dialog) shadow-lg" : "row-start-2 h-full"),
+          (!modal || standalone) && "relative",
           suspended && "invisible",
         )}
       >
+        {drop.overlay}
         <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold text-text">{t("detail.title")}</h2>
           <div className="flex items-center gap-2">

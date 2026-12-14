@@ -188,6 +188,78 @@ impl ItemService {
                 })
                 .await?;
         }
+        self.insert_links(&mut *tx, id, now, links).await?;
+        tx.commit().await?;
+
+        // 提交成功之后才发布事件，避免订阅者看到随后被回滚的 Item。
+        self.events.publish(created);
+        if has_schedule {
+            self.events
+                .publish(DomainEvent::ScheduleChanged { item_id: id });
+        }
+        Ok(item)
+    }
+
+    /// 将拖入的文件引用追加到已有事项，同一批文件在一个事务中保存。
+    ///
+    /// # Errors
+    /// 事项不存在、已归档、资料超限或写入失败时不保存。
+    pub async fn attach_files(&self, id: ItemId, files: Vec<FileRef>) -> Result<u32, AppError> {
+        let now = self.clock.now_utc();
+        let mut tx = self.uow.begin().await?;
+        let mut item = tx
+            .items()
+            .get(id)
+            .await?
+            .ok_or_else(|| AppError::item_not_found(id))?;
+        if item.is_archived() {
+            return Err(DomainError::Archived.into());
+        }
+        let sources = tx.sources().list_for_item(id).await?;
+        let mut paths: std::collections::HashSet<_> = tx
+            .attachments()
+            .list_for_item(id)
+            .await?
+            .into_iter()
+            .map(|file| file.path)
+            .collect();
+        let links: Vec<_> = files
+            .into_iter()
+            .filter(|file| paths.insert(file.path.clone()))
+            .map(ItemLink::File)
+            .collect();
+        if links.is_empty() {
+            return Ok(0);
+        }
+        validate_links(&links)?;
+        let existing = sources
+            .iter()
+            .filter(|source| source.source_url.is_some() || source.source_path.is_some())
+            .count();
+        if existing + links.len() > MAX_ITEM_LINKS {
+            return Err(AppError::new(
+                ErrorCode::InvalidInput,
+                format!("关联资料最多 {MAX_ITEM_LINKS} 条"),
+            ));
+        }
+        let count = u32::try_from(links.len())
+            .map_err(|_| AppError::new(ErrorCode::InvalidInput, "关联文件过多"))?;
+        self.insert_links(&mut *tx, id, now, links).await?;
+        let event = item.attachments_changed(now);
+        tx.items().update(&item).await?;
+        tx.commit().await?;
+        self.events.publish(event);
+        Ok(count)
+    }
+
+    /// 新建和追加共用来源及附件的写入规则。
+    async fn insert_links(
+        &self,
+        tx: &mut dyn crate::ports::Transaction,
+        id: ItemId,
+        now: DateTime<Utc>,
+        links: Vec<ItemLink>,
+    ) -> Result<(), AppError> {
         for link in links {
             let (source_type, url, path, title, file) = match link {
                 ItemLink::Web { url, title } => (SourceType::WEB, Some(url), None, title, None),
@@ -227,15 +299,7 @@ impl ItemService {
                     .await?;
             }
         }
-        tx.commit().await?;
-
-        // 提交成功之后才发布事件，避免订阅者看到随后被回滚的 Item。
-        self.events.publish(created);
-        if has_schedule {
-            self.events
-                .publish(DomainEvent::ScheduleChanged { item_id: id });
-        }
-        Ok(item)
+        Ok(())
     }
 
     /// 快速创建（悬浮窗的 Quick Create，产品文档 §6.1「先创建，再整理」）。

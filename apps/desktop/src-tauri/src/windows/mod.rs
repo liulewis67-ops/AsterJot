@@ -149,7 +149,11 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
                 // 日历需要 WebView2 传来的 HTML5 文本拖放。
                 .disable_drag_drop_handler()
                 .build()
-                .inspect(suppress_bare_alt_menu)?
+                .inspect(suppress_bare_alt_menu)
+                .inspect(|window| {
+                    #[cfg(target_os = "windows")]
+                    crate::native_drop::install(app, window);
+                })?
         }
     };
     if window.is_minimized()? {

@@ -1057,6 +1057,23 @@ export function createMemoryIpc(options: MemoryIpcOptions = {}): MemoryIpc {
       }
       return Promise.resolve();
     },
+    attachDroppedFiles: (id, paths) => {
+      const entry = provenance.get(id) ?? { sources: [], attachments: [] as AttachmentDto[] };
+      const before = entry.attachments.length;
+      for (const path of paths) {
+        if (entry.attachments.some((file) => file.path === path)) continue;
+        entry.attachments.push({
+          kind: "reference",
+          path,
+          name: path.split(/[\\/]/).pop() ?? path,
+          mime: null,
+          sizeBytes: null,
+          exists: true,
+        });
+      }
+      provenance.set(id, entry);
+      return Promise.resolve(entry.attachments.length - before);
+    },
     previewItemAttachment: () => Promise.resolve({ kind: "unavailable" as const }),
     revealItemAttachment: () => Promise.resolve(),
     setClipboard: (content: { text?: string; files?: string[] } | null) => {

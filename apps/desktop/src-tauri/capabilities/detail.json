@@ -16,6 +16,7 @@
     "allow-update-item",
     "allow-mark-item-opened",
     "allow-open-item-source",
+    "allow-attach-dropped-files",
     "allow-preview-item-attachment",
     "allow-reveal-item-attachment",
     "allow-list-projects",

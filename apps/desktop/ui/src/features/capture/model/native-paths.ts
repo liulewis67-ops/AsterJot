@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 /** 宿主把路径发回来的事件名（与后端 `native_drop::EVENT` 一致）。 */
 const EVENT = "asterjot-drop-paths";
@@ -42,23 +42,35 @@ export async function requestFilePaths(
   }
   const id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   let unlisten: (() => void) | undefined;
+  let finished = false;
   try {
     const reply = new Promise<string[] | null>((resolve) => {
       const timer = window.setTimeout(() => resolve(null), TIMEOUT_MS);
-      void listen<{ id: string; paths: string[] }>(EVENT, (event) => {
-        if (event.payload.id !== id) return;
-        window.clearTimeout(timer);
-        resolve(event.payload.paths.length > 0 ? event.payload.paths : null);
-      }).then((stop) => {
-        unlisten = stop;
-        // 先登记监听再发消息，避免回复先于监听到达。
-        post.postMessageWithAdditionalObjects?.(`asterjot:drop-files:${id}`, [...files]);
-      });
+      void getCurrentWindow()
+        .listen<{ id: string; paths: string[] }>(EVENT, (event) => {
+          if (event.payload.id !== id) return;
+          window.clearTimeout(timer);
+          resolve(event.payload.paths.length > 0 ? event.payload.paths : null);
+        })
+        .then((stop) => {
+          if (finished) {
+            stop();
+            return;
+          }
+          unlisten = stop;
+          // 先登记监听再发消息，避免回复先于监听到达。
+          post.postMessageWithAdditionalObjects?.(`asterjot:drop-files:${id}`, [...files]);
+        })
+        .catch(() => {
+          window.clearTimeout(timer);
+          resolve(null);
+        });
     });
     return await reply;
   } catch {
     return null;
   } finally {
+    finished = true;
     unlisten?.();
   }
 }

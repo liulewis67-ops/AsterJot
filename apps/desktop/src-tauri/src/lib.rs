@@ -76,6 +76,7 @@ macro_rules! bindings_builder {
                 $crate::commands::item::get_item_detail,
                 $crate::commands::item::update_item,
                 $crate::commands::source::open_item_source::<$runtime>,
+                $crate::commands::attachment::attach_dropped_files::<$runtime>,
                 $crate::commands::attachment::preview_item_attachment,
                 $crate::commands::attachment::reveal_item_attachment::<$runtime>,
                 $crate::commands::trash::delete_items,

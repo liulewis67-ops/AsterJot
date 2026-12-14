@@ -42,7 +42,11 @@ pub fn show<R: Runtime>(app: &AppHandle<R>, item_id: &str) -> tauri::Result<()> 
                 .zoom_hotkeys_enabled(cfg!(target_os = "windows"))
                 .disable_drag_drop_handler()
                 .build()
-                .inspect(super::suppress_bare_alt_menu)?
+                .inspect(super::suppress_bare_alt_menu)
+                .inspect(|window| {
+                    #[cfg(target_os = "windows")]
+                    crate::native_drop::install(app, window);
+                })?
         }
     };
     if window.is_minimized()? {

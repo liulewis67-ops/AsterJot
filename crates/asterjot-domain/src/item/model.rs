@@ -612,6 +612,11 @@ impl Item {
         Ok(DomainEvent::ItemUnarchived { item_id: self.id })
     }
 
+    /// 关联附件变化时同步刷新事项更新时间。
+    pub fn attachments_changed(&mut self, now: DateTime<Utc>) -> DomainEvent {
+        self.touch(now)
+    }
+
     /// 刷新更新时间并返回通用的"已更新"事件。
     fn touch(&mut self, now: DateTime<Utc>) -> DomainEvent {
         self.updated_at = now;

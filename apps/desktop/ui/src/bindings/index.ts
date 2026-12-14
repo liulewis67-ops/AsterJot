@@ -84,6 +84,12 @@ export const commands = {
 	 */
 	openItemSource: (id: string) => typedError<null, IpcError>(__TAURI_INVOKE("open_item_source", { id })),
 	/**
+	 *  将当前窗口刚收到的文件关联到已有事项。
+	 *  # Errors
+	 *  拖入记录不匹配、事项不可用或存储失败时拒绝关联。
+	 */
+	attachDroppedFiles: (id: string, paths: string[]) => typedError<number, IpcError>(__TAURI_INVOKE("attach_dropped_files", { id, paths })),
+	/**
 	 *  查看一个已关联附件的图片或文本内容。
 	 * 
 	 *  # Errors

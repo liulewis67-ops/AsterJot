@@ -649,6 +649,38 @@ fn file_link(path: &str, name: &str) -> super::ItemLink {
 }
 
 #[tokio::test]
+async fn dropped_files_append_once_without_overwriting_existing_content() {
+    let f = fixture();
+    let item = f
+        .service
+        .quick_create(ItemType::Note, "草稿")
+        .await
+        .unwrap();
+    let super::ItemLink::File(file) = file_link("D:/report.pdf", "report.pdf") else {
+        unreachable!()
+    };
+    assert_eq!(
+        f.service
+            .attach_files(item.id(), vec![file.clone(), file.clone()])
+            .await
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        f.service.attach_files(item.id(), vec![file]).await.unwrap(),
+        0
+    );
+    let detail = f.service.get_item_detail(item.id()).await.unwrap();
+    assert_eq!(detail.item.title(), item.title());
+    assert_eq!(detail.attachments.len(), 1);
+    assert_eq!(detail.sources.len(), 1);
+    assert_eq!(
+        f.events.events().last(),
+        Some(&DomainEvent::ItemUpdated { item_id: item.id() })
+    );
+}
+
+#[tokio::test]
 async fn create_with_links_writes_sources_and_reference_attachments_in_one_commit() {
     let f = fixture();
     let item = f

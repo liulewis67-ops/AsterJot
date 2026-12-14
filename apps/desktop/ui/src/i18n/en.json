@@ -1380,6 +1380,11 @@
     "appendHint": "Pages and files are added to this item instead of opening a new one"
   },
   "attachments": {
+    "drop": "Drop to attach images or files",
+    "added": "Files attached: {{count}}",
+    "duplicate": "These files are already attached",
+    "noPath": "Could not read file paths. Drag local images or files from a folder.",
+    "limit": "An item can have up to 20 linked resources.",
     "label": "Linked files",
     "view": "View",
     "viewNamed": "View “{{name}}”",

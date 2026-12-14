@@ -133,6 +133,8 @@ export interface IpcClient {
    * 文件已不在原处抛出 `SOURCE_FILE_MISSING`；没有可打开的来源抛出 `SOURCE_OPEN_FAILED`。
    */
   openItemSource(id: string): Promise<void>;
+  /** 追加当前窗口拖入的文件，返回新增数量。 */
+  attachDroppedFiles(id: string, paths: string[]): Promise<number>;
   /** 只读预览已关联的附件，不接受磁盘路径。 */
   previewItemAttachment(id: string, index: number): Promise<AttachmentPreviewDto>;
   /** 在文件管理器中定位指定附件。 */
@@ -504,6 +506,8 @@ const tauriIpc: IpcClient = {
   openItemSource: async (id) => {
     await call("open_item_source", commands.openItemSource(id));
   },
+  attachDroppedFiles: (id, paths) =>
+    call("attach_dropped_files", commands.attachDroppedFiles(id, paths)),
   previewItemAttachment: (id, index) =>
     call("preview_item_attachment", commands.previewItemAttachment(id, index)),
   revealItemAttachment: async (id, index) => {
@@ -741,6 +745,7 @@ export const ipc: IpcClient = {
   getItemDetail: (id) => current.getItemDetail(id),
   updateItem: (id, request) => current.updateItem(id, request),
   openItemSource: (id) => current.openItemSource(id),
+  attachDroppedFiles: (id, paths) => current.attachDroppedFiles(id, paths),
   previewItemAttachment: (id, index) => current.previewItemAttachment(id, index),
   revealItemAttachment: (id, index) => current.revealItemAttachment(id, index),
   listItems: (request) => current.listItems(request),

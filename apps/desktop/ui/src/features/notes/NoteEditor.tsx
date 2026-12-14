@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Textarea } from "@/components";
-import { useItemDraft } from "@/features/detail";
+import { AttachmentsSection, useAttachmentDrop, useItemDraft } from "@/features/detail";
 import { useOrganize } from "@/features/inbox";
 import { useDeleteItems } from "@/features/trash";
 import { errorMessage } from "@/lib/error-message";
@@ -60,6 +60,7 @@ function enterMovesToBody(event: KeyboardEvent<HTMLInputElement>): void {
 export function NoteEditor({ id, focusTitle = false, onLeave }: NoteEditorProps) {
   const { t } = useTranslation();
   const { query, draft, status, problem, owner, edit, save } = useItemDraft(id);
+  const drop = useAttachmentDrop(id, !!query.data && !query.data.item.archivedAt);
   const { organize } = useOrganize();
   const { remove } = useDeleteItems();
 
@@ -80,7 +81,12 @@ export function NoteEditor({ id, focusTitle = false, onLeave }: NoteEditorProps)
   const characters = [...draft.content].length;
 
   return (
-    <article aria-label={t("notes.editor")} className="flex h-full flex-col">
+    <article
+      {...drop.handlers}
+      aria-label={t("notes.editor")}
+      className="relative flex h-full flex-col"
+    >
+      {drop.overlay}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex items-center gap-3 text-xs text-muted">
           <span role="status">
@@ -161,6 +167,11 @@ export function NoteEditor({ id, focusTitle = false, onLeave }: NoteEditorProps)
             onChange={(event) => edit({ content: event.target.value })}
             className="min-h-0 w-full flex-1 resize-none border-transparent bg-transparent px-0 text-[15px] leading-relaxed focus-visible:border-transparent"
           />
+        )}
+        {query.data && query.data.attachments.length > 0 && (
+          <div className="max-h-[35%] shrink-0 overflow-y-auto border-t border-border pt-3">
+            <AttachmentsSection detail={query.data} />
+          </div>
         )}
       </div>
     </article>

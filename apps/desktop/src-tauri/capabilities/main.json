@@ -20,6 +20,7 @@
     "allow-get-item-detail",
     "allow-update-item",
     "allow-open-item-source",
+    "allow-attach-dropped-files",
     "allow-preview-item-attachment",
     "allow-reveal-item-attachment",
     "allow-delete-items",

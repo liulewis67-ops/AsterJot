@@ -1,4 +1,4 @@
-//! 按事项与附件序号提供只读预览，不接受前端指定的磁盘路径。
+//! 关联用户拖入的文件，并按事项与附件序号提供只读预览。
 
 use std::fs::File;
 use std::io::Read;
@@ -14,6 +14,28 @@ use tauri::{AppHandle, Runtime, State};
 use crate::app::AppState;
 use crate::dto::{IpcError, parse_item_id};
 use crate::open::TauriOpen;
+
+/// 将当前窗口刚收到的文件关联到已有事项。
+/// # Errors
+/// 拖入记录不匹配、事项不可用或存储失败时拒绝关联。
+#[tauri::command]
+#[specta::specta]
+pub async fn attach_dropped_files<R: Runtime>(
+    window: tauri::WebviewWindow<R>,
+    state: State<'_, AppState>,
+    id: String,
+    paths: Vec<String>,
+) -> Result<u32, IpcError> {
+    let id = parse_item_id(&id)?;
+    if paths.is_empty() || !crate::native_drop::take_drop(window.label(), &paths) {
+        return Err(AppError::new(ErrorCode::InvalidInput, "请重新拖入文件").into());
+    }
+    let files = paths
+        .iter()
+        .map(|path| asterjot_capture::file_ref(Path::new(path)))
+        .collect();
+    Ok(state.services.items.attach_files(id, files).await?)
+}
 
 /// 图片预览最多读取 16 MiB，文本最多显示 512 KiB。
 const MAX_IMAGE_BYTES: u64 = 16 * 1024 * 1024;
