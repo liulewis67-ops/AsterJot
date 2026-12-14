@@ -5,8 +5,18 @@ import { describe, expect, it, vi } from "vitest";
 import type { ItemTypeDto } from "@/lib/ipc";
 import { AppError } from "@/lib/errors";
 import { createMemoryIpc } from "@/test/ipc-mock";
+import * as ipcModule from "@/lib/ipc";
 import { renderWithProviders } from "@/test/render";
 import { CreateConfiguration } from "./CreateConfiguration";
+
+const minimize = vi.hoisted(() => vi.fn(async () => undefined));
+type CloseListener = (event: { preventDefault: () => void }) => void;
+const onCloseRequested = vi.hoisted(() =>
+  vi.fn<(callback: CloseListener) => Promise<() => void>>().mockResolvedValue(vi.fn()),
+);
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({ minimize, onCloseRequested, unminimize: async () => undefined }),
+}));
 
 /** 准备一个已拿到原生焦点的配置页。 */
 async function ready(ipc = createMemoryIpc()) {
@@ -19,6 +29,33 @@ async function ready(ipc = createMemoryIpc()) {
 }
 
 describe("完整新增配置", () => {
+  it("从任务栏关闭时先确认是否放弃当前草稿", async () => {
+    const native = vi.spyOn(ipcModule, "isRunningInTauri").mockReturnValue(true);
+    try {
+      const { onDone } = await ready();
+      fireEvent.change(screen.getByLabelText("标题"), { target: { value: "待补充" } });
+      const preventDefault = vi.fn();
+      await act(async () => onCloseRequested.mock.lastCall?.[0]({ preventDefault }));
+      expect(preventDefault).toHaveBeenCalledOnce();
+      expect(screen.getByRole("button", { name: "继续编辑" })).toHaveFocus();
+      expect(onDone).not.toHaveBeenCalled();
+    } finally {
+      native.mockRestore();
+    }
+  });
+
+  it("独立窗口最小化保留草稿，切换到笔记后也可最小化", async () => {
+    const { onDone } = await ready();
+    fireEvent.change(screen.getByLabelText("标题"), { target: { value: "待补充" } });
+    fireEvent.click(screen.getByRole("button", { name: "最小化" }));
+    fireEvent.blur(window);
+    expect(screen.getByLabelText("标题")).toHaveValue("待补充");
+    fireEvent.click(screen.getByRole("radio", { name: "笔记" }));
+    fireEvent.click(screen.getByRole("button", { name: "最小化" }));
+    expect(minimize).toHaveBeenCalledTimes(2);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it("待办和笔记标题区可左键拖动，右键及表单控件不触发拖动", async () => {
     const { ipc } = await ready();
     const drag = vi.spyOn(ipc, "startFloatingDrag");
@@ -42,6 +79,7 @@ describe("完整新增配置", () => {
     const ipc = createMemoryIpc();
     const drag = vi.spyOn(ipc, "startFloatingDrag");
     renderWithProviders(<CreateConfiguration embedded kind="todo" onDone={vi.fn()} />, ipc);
+    expect(screen.queryByRole("button", { name: "最小化" })).toBeNull();
     fireEvent.mouseDown(screen.getByRole("heading", { level: 1 }), { button: 0 });
     expect(drag).not.toHaveBeenCalled();
   });

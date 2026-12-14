@@ -5,6 +5,8 @@
   "windows": ["floating"],
   "permissions": [
     "core:event:default",
+    "core:window:allow-minimize",
+    "core:window:allow-unminimize",
     "allow-get-reminder-attention-ms",
     "allow-get-today",
     "allow-reorder-today",

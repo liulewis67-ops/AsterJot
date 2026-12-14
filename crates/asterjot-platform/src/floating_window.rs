@@ -56,6 +56,12 @@ pub trait FloatingWindowPort: Send + Sync {
     /// 系统调用失败时返回 [`PlatformError::Failed`]。
     fn set_always_on_top(&self, enabled: bool) -> Result<(), PlatformError>;
 
+    /// 创建窗口最小化后可从任务栏还原，徽标则隐藏任务栏入口。
+    ///
+    /// # Errors
+    /// 系统调用失败时返回 [`PlatformError::Failed`]。
+    fn set_skip_taskbar(&self, skip: bool) -> Result<(), PlatformError>;
+
     /// 把窗口左上角移动到 `position`（物理像素）。
     ///
     /// # Errors

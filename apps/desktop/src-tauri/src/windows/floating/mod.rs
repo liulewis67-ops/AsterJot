@@ -149,6 +149,8 @@ pub struct FloatingController<P: FloatingWindowPort + 'static> {
     input_active: AtomicBool,
     /// 完整配置页正在显示，显示器变化时保持配置几何。
     configuring: AtomicBool,
+    /// 徽标的置顶偏好，创建窗口关闭后恢复。
+    badge_on_top: AtomicBool,
     /// 配置页当前的布局；显示器变化后按它重新定位。
     layout: Mutex<ConfigurationLayout>,
     /// 「把焦点还回去」的代数：每次激活加一，取消时也加一；延迟到了代数没变才还。
@@ -213,6 +215,7 @@ impl<P: FloatingWindowPort + 'static> FloatingController<P> {
             last_saved: Mutex::new(None),
             input_active: AtomicBool::new(false),
             configuring: AtomicBool::new(false),
+            badge_on_top: AtomicBool::new(true),
             layout: Mutex::new(ConfigurationLayout::Form),
             focus_return: AtomicU64::new(0),
             panel_origin: Mutex::new(None),
@@ -240,7 +243,7 @@ impl<P: FloatingWindowPort + 'static> FloatingController<P> {
             Ok(Some(value)) => value != "false",
             _ => true,
         };
-        if let Err(error) = self.port.set_always_on_top(always_on_top) {
+        if let Err(error) = self.set_always_on_top(always_on_top) {
             tracing::warn!(event = "floating_always_on_top_failed", %error, "设置悬浮窗置顶失败");
         }
         // 默认不可聚焦：Hover / 点击不能抢走用户正在使用的应用的焦点；
@@ -501,9 +504,11 @@ impl<P: FloatingWindowPort + 'static> FloatingController<P> {
 }
 
 impl<P: FloatingWindowPort + 'static> FloatingHandle for FloatingController<P> {
-    /// 修改置顶：直接交给窗口 Port。
+    /// 编辑期间始终置顶，徽标恢复后再应用偏好。
     fn set_always_on_top(&self, enabled: bool) -> Result<(), PlatformError> {
-        self.port.set_always_on_top(enabled)
+        self.badge_on_top.store(enabled, Ordering::SeqCst);
+        self.port
+            .set_always_on_top(enabled || self.configuring.load(Ordering::SeqCst))
     }
 
     /// 显示器配置变化：重新定位。
@@ -633,8 +638,12 @@ impl<P: FloatingWindowPort + 'static> FloatingHandle for FloatingController<P> {
             return Err(error);
         }
         *lock(&self.layout) = layout;
-        self.configuring.store(true, Ordering::SeqCst);
-        Ok(())
+        if !self.configuring.swap(true, Ordering::SeqCst)
+            && let Err(error) = self.port.set_skip_taskbar(false)
+        {
+            tracing::warn!(%error, "显示创建窗口任务栏入口失败");
+        }
+        self.port.set_always_on_top(true)
     }
 
     /// 开始文本输入：先记住前台窗口，再让悬浮窗可聚焦并聚焦。
@@ -708,7 +717,17 @@ impl<P: FloatingWindowPort + 'static> FloatingHandle for FloatingController<P> {
 
     /// 结束文本输入：恢复不可聚焦，再把焦点还给之前的窗口。
     fn end_input(&self) -> Result<(), PlatformError> {
-        self.configuring.store(false, Ordering::SeqCst);
+        if self.configuring.swap(false, Ordering::SeqCst) {
+            if let Err(error) = self.port.set_skip_taskbar(true) {
+                tracing::warn!(%error, "隐藏悬浮窗任务栏入口失败");
+            }
+            if let Err(error) = self
+                .port
+                .set_always_on_top(self.badge_on_top.load(Ordering::SeqCst))
+            {
+                tracing::warn!(%error, "恢复悬浮窗置顶设置失败");
+            }
+        }
         self.input_active.store(false, Ordering::SeqCst);
         let result = self.port.set_focusable(false);
         // 还原失败（用户已关闭那个应用、系统拒绝等）不影响悬浮窗本身，只记录。

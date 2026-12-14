@@ -29,6 +29,7 @@ struct FakeState {
     focused: bool,
     fail_focus: bool,
     always_on_top: Option<bool>,
+    skip_taskbar: bool,
     focusable: Option<bool>,
 }
 
@@ -49,6 +50,7 @@ impl FakePort {
                 focused: false,
                 fail_focus: false,
                 always_on_top: None,
+                skip_taskbar: true,
                 focusable: None,
             }),
         })
@@ -108,6 +110,11 @@ impl FloatingWindowPort for FakePort {
         state.focused = true;
         Ok(())
     }
+    fn set_skip_taskbar(&self, skip: bool) -> Result<(), PlatformError> {
+        lock(&self.state).skip_taskbar = skip;
+        Ok(())
+    }
+
     fn set_always_on_top(&self, enabled: bool) -> Result<(), PlatformError> {
         lock(&self.state).always_on_top = Some(enabled);
         Ok(())
@@ -385,6 +392,23 @@ async fn restore_applies_always_on_top_and_makes_the_window_unfocusable() {
     let f = fixture(single(), (0, 0), &[(keys::FLOATING_ALWAYS_ON_TOP, "false")]).await;
     f.controller.restore().await;
     assert_eq!(lock(&f.port.state).always_on_top, Some(false));
+}
+
+#[tokio::test(start_paused = true)]
+async fn creation_stays_on_top_until_closed_and_restores_badge_preferences() {
+    let f = fixture(single(), (0, 0), &[(keys::FLOATING_ALWAYS_ON_TOP, "false")]).await;
+    f.controller.restore().await;
+    f.controller.begin_input().unwrap();
+    f.controller
+        .configure_input(ConfigurationLayout::Form)
+        .unwrap();
+    assert_eq!(lock(&f.port.state).always_on_top, Some(true));
+    assert!(!lock(&f.port.state).skip_taskbar);
+    f.controller.set_always_on_top(false).unwrap();
+    assert_eq!(lock(&f.port.state).always_on_top, Some(true));
+    f.controller.end_input().unwrap();
+    assert_eq!(lock(&f.port.state).always_on_top, Some(false));
+    assert!(lock(&f.port.state).skip_taskbar);
 }
 
 #[tokio::test(start_paused = true)]

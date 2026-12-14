@@ -1,4 +1,5 @@
 import { isImeKey } from "@/lib/ime";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ClipboardEvent, MouseEvent, ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -11,7 +12,7 @@ import { ProjectSelect } from "@/features/organize";
 import { reminderToUtc } from "@/features/detail";
 import { trapTab } from "@/lib/focus-trap";
 import { handleMarkdownKeyDown, handleMarkdownPaste } from "@/lib/markdown-keys";
-import { ipc } from "@/lib/ipc";
+import { ipc, isRunningInTauri } from "@/lib/ipc";
 import type {
   ContentFormatDto,
   ContextCreateRequestedEvent,
@@ -645,6 +646,25 @@ export function CreateConfiguration({
     else onDone();
   }
 
+  // 任务栏关闭和 Alt+F4 也走取消流程，避免直接销毁与徽标共用的窗口。
+  const requestClose = useEffectEvent(cancel);
+  useEffect(() => {
+    if (embedded || !isRunningInTauri()) return;
+    const nativeWindow = getCurrentWindow();
+    let disposed = false;
+    const listener = nativeWindow
+      .onCloseRequested(async (event) => {
+        event.preventDefault();
+        await nativeWindow.unminimize().catch(reportError);
+        if (!disposed) requestClose();
+      })
+      .catch(reportError);
+    return () => {
+      disposed = true;
+      void listener.then((stop) => stop?.());
+    };
+  }, [embedded]);
+
   /** 在当前草稿上发起一次完整创建，失败后保留输入。 */
   function submit(): void {
     if (!ready || submitting.current || confirmDiscard || title.trim() === "") return;
@@ -781,6 +801,20 @@ export function CreateConfiguration({
     void ipc.startFloatingDrag().catch(reportError);
   }
 
+  const minimizeButton = !embedded && (
+    <Button
+      variant="ghost"
+      aria-label={t("shell.window.minimize")}
+      title={t("shell.window.minimize")}
+      disabled={!ready || create.isPending}
+      onClick={() => getCurrentWindow().minimize().catch(reportError)}
+    >
+      <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+        <path d="M3 8h10" stroke="currentColor" strokeLinecap="round" />
+      </svg>
+    </Button>
+  );
+
   return (
     <form
       ref={formRef}
@@ -858,6 +892,7 @@ export function CreateConfiguration({
                 ))}
               </div>
             </fieldset>
+            {minimizeButton}
           </header>
           <fieldset
             disabled={!ready || create.isPending || confirmDiscard}
@@ -934,6 +969,7 @@ export function CreateConfiguration({
             onMouseDown={startWindowDrag}
             className={`shrink-0 border-b border-border px-6 py-4${embedded ? "" : " cursor-move select-none"}`}
           >
+            {!embedded && <div className="float-right">{minimizeButton}</div>}
             <h1 id={headingId} className="text-xl font-semibold">
               {t("createConfiguration.title")}
             </h1>

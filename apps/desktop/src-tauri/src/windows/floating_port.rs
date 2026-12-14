@@ -95,7 +95,14 @@ impl<R: Runtime> FloatingWindowPort for TauriFloatingWindow<R> {
 
     /// 让窗口获得键盘焦点。
     fn focus(&self) -> Result<(), PlatformError> {
+        if self.window.is_minimized().map_err(failed)? {
+            self.window.unminimize().map_err(failed)?;
+        }
         self.window.set_focus().map_err(failed)
+    }
+
+    fn set_skip_taskbar(&self, skip: bool) -> Result<(), PlatformError> {
+        self.window.set_skip_taskbar(skip).map_err(failed)
     }
 
     /// 设置是否置顶。
