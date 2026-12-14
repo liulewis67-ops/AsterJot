@@ -10,21 +10,28 @@ use std::time::{Duration, Instant};
 
 /// 只允许发起拖放的窗口关联这一批真实文件，防止附件预览被用来读取任意路径。
 struct PendingDrop {
+    /// 接收拖放的 WebView 窗口标识。
     label: String,
+    /// 宿主按拖入顺序解析出的本地路径。
     paths: Vec<String>,
+    /// 用于判断本批拖放是否已过期的单调时间。
     received: Instant,
 }
 
+/// 等待主窗口或详情窗口确认关联的最近 32 批拖放。
 static PENDING: Mutex<Vec<PendingDrop>> = Mutex::new(Vec::new());
 
 #[test]
 fn only_the_originating_window_can_consume_the_exact_drop_once() {
     let paths = vec!["D:/a.png".to_owned(), "D:/b.txt".to_owned()];
-    PENDING.lock().unwrap().push(PendingDrop {
-        label: "detail-a".to_owned(),
-        paths: paths.clone(),
-        received: Instant::now(),
-    });
+    PENDING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .push(PendingDrop {
+            label: "detail-a".to_owned(),
+            paths: paths.clone(),
+            received: Instant::now(),
+        });
     assert!(!take_drop("main", &paths));
     assert!(!take_drop("detail-a", &paths[..1]));
     assert!(take_drop("detail-a", &paths));
