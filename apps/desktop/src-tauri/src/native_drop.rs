@@ -67,12 +67,16 @@ pub struct DropPaths {
     pub paths: Vec<String>,
 }
 
-/// 在窗口的 WebView 上安装监听；失败只记日志（悬浮窗仍可用，只是文件拖入拿不到路径）。
-#[cfg(target_os = "windows")]
-pub fn install<R: tauri::Runtime>(app: &tauri::AppHandle<R>, window: &tauri::WebviewWindow<R>) {
-    use tauri::Emitter;
+/// 其他平台没有 WebView2 文件路径桥。
+#[cfg(not(target_os = "windows"))]
+pub fn install<R: tauri::Runtime>(_window: &tauri::WebviewWindow<R>) {}
 
-    let app = app.clone();
+/// 在窗口的 WebView 上安装监听，失败只记日志。
+#[cfg(target_os = "windows")]
+pub fn install<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) {
+    use tauri::{Emitter, Manager};
+
+    let app = window.app_handle().clone();
     let label = window.label().to_owned();
     let result = window.with_webview(move |webview| {
         let callback: asterjot_platform_windows::webview_files::DropCallback =

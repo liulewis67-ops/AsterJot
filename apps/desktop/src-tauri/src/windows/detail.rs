@@ -43,10 +43,7 @@ pub fn show<R: Runtime>(app: &AppHandle<R>, item_id: &str) -> tauri::Result<()> 
                 .disable_drag_drop_handler()
                 .build()
                 .inspect(super::suppress_bare_alt_menu)
-                .inspect(|window| {
-                    #[cfg(target_os = "windows")]
-                    crate::native_drop::install(app, window);
-                })?
+                .inspect(crate::native_drop::install)?
         }
     };
     if window.is_minimized()? {

@@ -150,10 +150,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
                 .disable_drag_drop_handler()
                 .build()
                 .inspect(suppress_bare_alt_menu)
-                .inspect(|window| {
-                    #[cfg(target_os = "windows")]
-                    crate::native_drop::install(app, window);
-                })?
+                .inspect(crate::native_drop::install)?
         }
     };
     if window.is_minimized()? {
