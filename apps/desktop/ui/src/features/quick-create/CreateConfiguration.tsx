@@ -788,7 +788,7 @@ export function CreateConfiguration({
       aria-modal={embedded ? undefined : true}
       aria-labelledby={headingId}
       aria-describedby={hintId}
-      className="relative flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden rounded-xl bg-surface text-text"
+      className="relative flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden rounded-xl border border-border bg-surface text-text"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
