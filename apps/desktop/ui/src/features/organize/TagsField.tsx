@@ -153,7 +153,7 @@ export function TagsField({ itemId, tags }: TagsFieldProps) {
         onKeyDown={handleKeyDown}
         className={cx(
           "h-9 w-full rounded-md border border-border bg-bg px-3 text-sm text-text",
-          "placeholder:text-muted focus-visible:border-primary focus-visible:outline-none",
+          "placeholder:text-muted",
         )}
       />
       {suggestions.length > 0 && (
@@ -176,7 +176,7 @@ export function TagsField({ itemId, tags }: TagsFieldProps) {
               }}
               className={cx(
                 "cursor-pointer rounded-sm px-2 py-1.5 text-sm text-text",
-                index === highlight ? "bg-surface-hover" : "hover:bg-surface-hover",
+                index === highlight ? "bg-selected" : "hover:bg-surface-hover",
               )}
             >
               {tag.name}

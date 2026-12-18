@@ -289,9 +289,7 @@ export function SkinSetting({ slot = "idle" }: SkinSettingProps = {}) {
                       onClick={() => setSelectedIndex(isSelected ? null : index)}
                       className={cx(
                         "relative size-9 overflow-hidden rounded-md border bg-bg",
-                        isSelected
-                          ? "border-primary ring-1 ring-primary"
-                          : "border-border hover:border-primary",
+                        isSelected ? "border-focus" : "border-border hover:border-primary",
                       )}
                     >
                       <img

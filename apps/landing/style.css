@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--cobalt-bright); outline-offset: 3px; border-radius: 6px; }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
-::selection { background: #2563eb; color: #fff; }
+::selection { background: color-mix(in srgb, var(--ice) 22%, transparent); }
 
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon {

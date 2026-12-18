@@ -233,9 +233,7 @@ export function WorkflowEditor({
             onClick={() => setMode(item)}
             className={cx(
               "rounded-md px-3 py-1 text-sm transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-              mode === item
-                ? "bg-surface-hover font-medium text-text"
-                : "text-muted hover:text-text",
+              mode === item ? "nv-choice" : "text-muted hover:text-text",
               "disabled:cursor-not-allowed disabled:opacity-50",
             )}
           >

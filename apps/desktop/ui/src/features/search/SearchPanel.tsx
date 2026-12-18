@@ -701,7 +701,7 @@ export function SearchPanel({
                     onClick={() => runCommand(command)}
                     className={cx(
                       "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2",
-                      selected ? "bg-primary/10" : "hover:bg-surface-hover",
+                      selected ? "bg-selected" : "hover:bg-surface-hover",
                     )}
                   >
                     <span aria-hidden="true" className="w-4 shrink-0 text-center text-muted">
@@ -759,7 +759,7 @@ export function SearchPanel({
                           }}
                           className={cx(
                             "flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2",
-                            selected ? "bg-primary/10" : "hover:bg-surface-hover",
+                            selected ? "bg-selected" : "hover:bg-surface-hover",
                           )}
                         >
                           <span className="pt-0.5">

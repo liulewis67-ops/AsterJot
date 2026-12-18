@@ -54,9 +54,7 @@ export function SkinTracksEditor() {
               onClick={() => setSlot(option)}
               className={cx(
                 "flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs transition-colors duration-(--nv-duration-fast)",
-                active
-                  ? "bg-primary font-medium text-primary-contrast"
-                  : "text-muted hover:bg-surface-hover hover:text-text",
+                active ? "nv-choice" : "text-muted hover:bg-surface-hover hover:text-text",
               )}
             >
               <span>{t(`settings.companion.animation.slots.${option}`)}</span>
@@ -97,7 +95,7 @@ export function SkinTracksEditor() {
                   className={cx(
                     "h-6 rounded-sm px-2 text-xs transition-colors duration-(--nv-duration-fast)",
                     activeTrack.playback === option
-                      ? "bg-primary font-medium text-primary-contrast"
+                      ? "nv-choice"
                       : "text-muted hover:bg-surface-hover hover:text-text",
                   )}
                 >

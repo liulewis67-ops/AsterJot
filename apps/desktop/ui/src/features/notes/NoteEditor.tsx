@@ -102,7 +102,7 @@ export function NoteEditor({ id, focusTitle = false, onLeave }: NoteEditorProps)
               <Button
                 key={format}
                 size="sm"
-                variant={draft.contentFormat === format ? "secondary" : "ghost"}
+                variant="ghost"
                 aria-pressed={draft.contentFormat === format}
                 onClick={() => edit({ contentFormat: format })}
               >
@@ -165,7 +165,7 @@ export function NoteEditor({ id, focusTitle = false, onLeave }: NoteEditorProps)
             placeholder={t("detail.contentPlaceholder")}
             value={draft.content}
             onChange={(event) => edit({ content: event.target.value })}
-            className="min-h-0 w-full flex-1 resize-none border-transparent bg-transparent px-0 text-[15px] leading-relaxed focus-visible:border-transparent"
+            className="min-h-0 w-full flex-1 resize-none border-transparent bg-transparent px-0 text-[15px] leading-relaxed focus-visible:border-focus"
           />
         )}
         {query.data && query.data.attachments.length > 0 && (

@@ -116,7 +116,7 @@ const baseTheme = EditorView.theme({
   ".cm-line": { padding: "0" },
   ".cm-placeholder": { color: "var(--nv-text-muted)" },
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-    backgroundColor: "color-mix(in srgb, var(--nv-primary) 22%, transparent)",
+    backgroundColor: "var(--nv-selection)",
   },
 });
 
@@ -226,7 +226,7 @@ export function LiveMarkdownEditor({
       className={cx(
         "w-full resize-y overflow-hidden rounded-md border border-border bg-surface px-3 text-sm",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-        "focus-within:border-focus",
+        "nv-editor-field",
       )}
     />
   );

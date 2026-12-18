@@ -31,7 +31,6 @@ export function ProjectSelect({ value, onChange }: ProjectSelectProps) {
       className={cx(
         "h-9 w-full rounded-md border border-border bg-bg px-2 text-sm text-text",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-        "focus-visible:border-primary focus-visible:outline-none",
       )}
     >
       <option value="">{t("detail.project.none")}</option>

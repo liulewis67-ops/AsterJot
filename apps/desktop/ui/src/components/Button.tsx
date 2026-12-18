@@ -45,6 +45,9 @@ export function Button({
   type = "button",
   ...rest
 }: ButtonProps) {
+  const pressed = rest["aria-pressed"];
+  const checked = rest["aria-checked"];
+  const selected = pressed === true || pressed === "true" || checked === true || checked === "true";
   return (
     <button
       type={type}
@@ -52,7 +55,7 @@ export function Button({
         "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-medium whitespace-nowrap",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        VARIANT_CLASSES[variant],
+        selected ? "nv-choice border-transparent" : VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,
       )}

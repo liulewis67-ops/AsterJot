@@ -97,9 +97,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(option)}
           className={cx(
             "h-7 rounded-sm px-3 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-            value === option
-              ? "bg-primary font-medium text-primary-contrast"
-              : "text-muted hover:bg-surface-hover hover:text-text",
+            value === option ? "nv-choice" : "text-muted hover:bg-surface-hover hover:text-text",
           )}
         >
           {render(option)}
@@ -307,7 +305,7 @@ export function SettingsPage() {
               onClick={() => jumpTo(id)}
               className={cx(
                 "min-h-7 rounded px-2 text-left text-sm transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard) hover:text-primary",
-                activeSection === id ? "bg-primary/10 font-medium text-text" : "text-muted",
+                activeSection === id ? "bg-selected font-medium text-text" : "text-muted",
               )}
             >
               {t(key)}
@@ -362,7 +360,7 @@ export function SettingsPage() {
                   className={cx(
                     "h-7 rounded-sm px-3 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
                     theme === option
-                      ? "bg-primary font-medium text-primary-contrast"
+                      ? "nv-choice"
                       : "text-muted hover:bg-surface-hover hover:text-text",
                   )}
                 >
@@ -478,7 +476,7 @@ export function SettingsPage() {
                         className={cx(
                           "flex min-w-24 flex-col items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium",
                           skin.robot === robot
-                            ? "border-primary bg-primary/10 text-text"
+                            ? "border-primary/40 bg-selected text-text"
                             : "border-border bg-bg text-text hover:bg-surface-hover",
                         )}
                       >
@@ -575,7 +573,7 @@ export function SettingsPage() {
                       className={cx(
                         "size-6 rounded-full transition-transform duration-(--nv-duration-fast)",
                         appearance.accent === accent
-                          ? "scale-110 ring-2 ring-text ring-offset-2 ring-offset-surface"
+                          ? "ring-1 ring-text ring-offset-2 ring-offset-surface"
                           : "hover:scale-110",
                       )}
                     />
@@ -914,7 +912,7 @@ export function SettingsPage() {
                   className={cx(
                     "h-7 rounded-sm px-3 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
                     current?.laterRule === rule
-                      ? "bg-primary font-medium text-primary-contrast"
+                      ? "nv-choice"
                       : "text-muted hover:bg-surface-hover hover:text-text",
                   )}
                 >
@@ -952,7 +950,7 @@ export function SettingsPage() {
                   className={cx(
                     "h-7 rounded-sm px-3 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
                     current?.weekStart === option
-                      ? "bg-primary font-medium text-primary-contrast"
+                      ? "nv-choice"
                       : "text-muted hover:bg-surface-hover hover:text-text",
                   )}
                 >

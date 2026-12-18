@@ -707,7 +707,7 @@ export function CreateConfiguration({
           tabIndex={kind === option ? 0 : -1}
           data-kind={option}
           size={isDocument ? "sm" : "md"}
-          variant={kind === option ? "primary" : isDocument ? "ghost" : "secondary"}
+          variant={isDocument ? "ghost" : "secondary"}
           onClick={() => changeKind(option)}
         >
           {t(`quickCreate.kind.${option}`)}
@@ -883,7 +883,7 @@ export function CreateConfiguration({
                   <Button
                     key={option}
                     size="sm"
-                    variant={format === option ? "secondary" : "ghost"}
+                    variant="ghost"
                     aria-pressed={format === option}
                     onClick={() => patch({ format: option })}
                   >
@@ -1002,7 +1002,6 @@ export function CreateConfiguration({
                     <Button
                       size="sm"
                       aria-pressed={inInbox}
-                      variant={inInbox ? "primary" : "secondary"}
                       onClick={() => {
                         dateTouched.current = true;
                         patch({ inInbox: true, scheduledDate: "", scheduledTime: "" });
@@ -1014,7 +1013,6 @@ export function CreateConfiguration({
                       size="sm"
                       disabled={today === undefined}
                       aria-pressed={scheduledToday}
-                      variant={scheduledToday ? "primary" : "secondary"}
                       onClick={() => {
                         dateTouched.current = true;
                         patch({ inInbox: false, scheduledDate: today ?? "", scheduledTime: "" });
@@ -1025,7 +1023,6 @@ export function CreateConfiguration({
                     <Button
                       size="sm"
                       aria-pressed={selectedDate}
-                      variant={selectedDate ? "primary" : "secondary"}
                       onClick={() =>
                         formRef.current
                           ?.querySelector<HTMLInputElement>("[data-scheduled-date]")

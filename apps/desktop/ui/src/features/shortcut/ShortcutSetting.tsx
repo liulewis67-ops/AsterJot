@@ -174,7 +174,7 @@ export function ShortcutSetting({
             value={draft ?? ""}
             placeholder={t("shortcut.placeholder")}
             onKeyDown={handleKeyDown}
-            className="h-8 w-full rounded-md border border-border bg-surface px-2 text-center text-sm text-text placeholder:text-muted focus-visible:border-focus"
+            className="h-8 w-full rounded-md border border-border bg-surface px-2 text-center text-sm text-text placeholder:text-muted"
           />
           {problem !== null && (
             <p role="alert" className="text-xs text-danger">

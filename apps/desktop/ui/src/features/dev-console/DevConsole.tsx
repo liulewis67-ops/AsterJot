@@ -87,7 +87,6 @@ export function DevConsole() {
               size="sm"
               role="radio"
               aria-checked={itemType === type}
-              variant={itemType === type ? "primary" : "secondary"}
               onClick={() => setItemType(type)}
             >
               {t(`dev.type.${type}`)}

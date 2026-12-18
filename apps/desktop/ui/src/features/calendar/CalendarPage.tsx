@@ -286,7 +286,7 @@ function DayCell({
             aria-busy={pending}
             onChange={(event) => setTitle(event.target.value)}
             onKeyDown={handleKeyDown}
-            className="h-7 w-full shrink-0 rounded-md border border-primary bg-surface px-1.5 text-xs text-text placeholder:text-muted focus-visible:outline-none"
+            className="h-7 w-full shrink-0 rounded-md border border-border bg-surface px-1.5 text-xs text-text placeholder:text-muted"
           />
         )}
         {adding && recognised !== null && (
@@ -738,7 +738,7 @@ export function CalendarPage() {
                   className={cx(
                     "h-7 rounded-sm px-3 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
                     view === option
-                      ? "bg-primary font-medium text-primary-contrast"
+                      ? "nv-choice"
                       : "text-muted hover:bg-surface-hover hover:text-text",
                   )}
                 >

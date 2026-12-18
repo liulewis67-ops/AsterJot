@@ -88,9 +88,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(option)}
           className={cx(
             "h-7 flex-1 rounded-sm px-2 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-            option === value
-              ? "bg-primary font-medium text-primary-contrast"
-              : "text-muted hover:bg-surface-hover hover:text-text",
+            option === value ? "nv-choice" : "text-muted hover:bg-surface-hover hover:text-text",
           )}
         >
           {render(option)}
@@ -413,11 +411,7 @@ export function ItemDetailPanel({
                       <Button
                         key={preset.kind}
                         size="sm"
-                        variant={
-                          preset.value !== null && preset.value === draft.reminder
-                            ? "primary"
-                            : "secondary"
-                        }
+                        aria-pressed={preset.value !== null && preset.value === draft.reminder}
                         disabled={preset.value === null}
                         title={reason}
                         onClick={() => preset.value !== null && edit({ reminder: preset.value })}

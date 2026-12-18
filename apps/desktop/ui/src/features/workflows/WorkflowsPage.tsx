@@ -50,7 +50,7 @@ function WorkflowRow({ workflow, selected, onSelect, onToggle, onPriority }: Wor
       className={cx(
         "flex items-center gap-3 rounded-md px-2 py-2.5",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-        selected ? "bg-surface-hover" : "hover:bg-surface-hover",
+        selected ? "bg-selected" : "hover:bg-surface-hover",
       )}
     >
       <div className="flex shrink-0 flex-col items-center gap-1">
@@ -285,9 +285,7 @@ export function WorkflowsPage() {
                 className={cx(
                   "rounded-md px-3 py-1 text-sm",
                   "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-                  tab === item
-                    ? "bg-surface-hover font-medium text-text"
-                    : "text-muted hover:text-text",
+                  tab === item ? "nv-choice" : "text-muted hover:text-text",
                 )}
               >
                 {t(`workflows.tab.${item}`)}

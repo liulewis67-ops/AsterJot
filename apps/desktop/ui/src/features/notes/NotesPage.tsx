@@ -243,7 +243,7 @@ export function NotesPage() {
                   className={cx(
                     "flex w-full flex-col gap-0.5 rounded-md px-3 py-2 text-left",
                     "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-                    note.id === activeId ? "bg-primary/10" : "hover:bg-surface-hover",
+                    note.id === activeId ? "bg-selected" : "hover:bg-surface-hover",
                   )}
                 >
                   <span className="flex items-baseline justify-between gap-2">

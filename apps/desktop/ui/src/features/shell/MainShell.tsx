@@ -75,7 +75,7 @@ function NavButton({ view, isActive, count, onSelect, shortcut }: NavButtonProps
         "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
         isActive
-          ? "bg-surface-hover font-semibold text-text [&>svg]:text-primary"
+          ? "bg-selected font-semibold text-text [&>svg]:text-primary"
           : "text-text hover:bg-surface-hover",
       )}
     >

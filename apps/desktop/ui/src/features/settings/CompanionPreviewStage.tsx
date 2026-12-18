@@ -52,9 +52,7 @@ export function CompanionPreviewStage() {
               onClick={() => setSlot(option)}
               className={cx(
                 "h-7 rounded-sm px-2.5 text-xs transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-                slot === option
-                  ? "bg-primary font-medium text-primary-contrast"
-                  : "text-muted hover:bg-surface-hover hover:text-text",
+                slot === option ? "nv-choice" : "text-muted hover:bg-surface-hover hover:text-text",
               )}
             >
               {t(`settings.companion.animation.slots.${option}`)}

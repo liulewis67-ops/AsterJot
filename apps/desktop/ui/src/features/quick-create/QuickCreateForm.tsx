@@ -209,7 +209,7 @@ export function QuickCreateForm({
               data-kind={option}
               tabIndex={kind === option ? 0 : -1}
               size="sm"
-              variant={kind === option ? "primary" : "ghost"}
+              variant="ghost"
               disabled={!isReady || create.isPending}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onKindChange(option)}

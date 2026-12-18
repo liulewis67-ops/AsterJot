@@ -96,7 +96,7 @@ export function InboxRow({
       className={cx(
         "group @container flex flex-wrap items-center gap-3 rounded-md px-3 py-2.5",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-        selected ? "bg-primary/10" : "hover:bg-surface-hover",
+        selected ? "bg-selected" : "hover:bg-surface-hover",
       )}
     >
       <input

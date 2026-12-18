@@ -6,7 +6,7 @@ const FIELD_CLASSES = cx(
   "rounded-md border border-border bg-surface px-3 text-sm text-text",
   "placeholder:text-muted",
   "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-  "focus-visible:border-focus disabled:cursor-not-allowed disabled:opacity-50",
+  "disabled:cursor-not-allowed disabled:opacity-50",
 );
 
 /**

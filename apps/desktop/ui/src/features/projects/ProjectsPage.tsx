@@ -63,7 +63,7 @@ function SidebarRow({
       className={cx(
         "group flex items-center rounded-md",
         "transition-colors duration-(--nv-duration-fast) ease-(--nv-ease-standard)",
-        selected ? "bg-primary/10" : "hover:bg-surface-hover",
+        selected ? "bg-selected" : "hover:bg-surface-hover",
       )}
     >
       <button
