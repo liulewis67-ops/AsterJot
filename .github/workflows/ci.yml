@@ -70,6 +70,12 @@ jobs:
         run: node scripts/check-clock-usage.mjs
       - name: Dependency direction
         run: node scripts/check-deps/check-deps.mjs
+
+  # cargo-deny-action 为 Linux 容器 Action，需运行在 ubuntu-latest。
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   # macOS / Linux 暂为非阻塞（continue-on-error），后续在 Phase 11 转为必需。

@@ -5,8 +5,6 @@
 
 use asterjot_scheduler::Control;
 
-use crate::app::AppState;
-
 /// 收到系统事件时的处理：记日志（作为「唤醒后 Reconcile 在 2 秒内触发」的证据）并唤醒 Scheduler。
 pub fn on_system_event(control: &Control, kind: &str) {
     tracing::info!(
@@ -26,6 +24,8 @@ pub fn start(app: &tauri::AppHandle<tauri::Wry>) {
     {
         use asterjot_platform_windows::power::{PowerEvent, PowerEventListener};
         use tauri::Manager;
+
+        use crate::app::AppState;
 
         let handle = app.clone();
         let callback = std::sync::Arc::new(move |event: PowerEvent| {
